@@ -1,4 +1,6 @@
-const API_BASE = '/api';
+const rawApiHost = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+const API_HOST = rawApiHost && !rawApiHost.startsWith('http') ? `https://${rawApiHost}` : rawApiHost;
+const API_BASE = `${API_HOST}/api`;
 
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('token');

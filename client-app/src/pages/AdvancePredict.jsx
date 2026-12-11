@@ -6,7 +6,9 @@ import {
   Activity, Info, Award, Download, X, Heart, Database, BarChart3, Sliders, ExternalLink
 } from 'lucide-react';
 
-const API_BASE = '/api/advance-predict';
+const rawApiHost = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+const API_HOST = rawApiHost && !rawApiHost.startsWith('http') ? `https://${rawApiHost}` : rawApiHost;
+const API_BASE = `${API_HOST}/api/advance-predict`;
 
 const QUICK_COMMON_SYMPTOMS = [
   { id: 'chest_pain', label: 'Chest Pain / Discomfort' },

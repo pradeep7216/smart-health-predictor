@@ -12,7 +12,9 @@ export default function SharedReportView() {
     const fetchSharedReport = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`/api/predict/shared/${token}`);
+        const rawApiHost = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+        const apiHost = rawApiHost && !rawApiHost.startsWith('http') ? `https://${rawApiHost}` : rawApiHost;
+        const res = await fetch(`${apiHost}/api/predict/shared/${token}`);
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
           throw new Error(data.message || 'Shared report link is invalid or has expired.');

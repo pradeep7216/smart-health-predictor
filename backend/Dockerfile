@@ -8,8 +8,8 @@ WORKDIR /app
 # Copy package descriptors
 COPY package*.json ./
 
-# Install node dependencies
-RUN npm install --production
+# Install dependencies, compile TypeScript (OTP routes), and prune devDependencies
+RUN npm install && npm run build && npm prune --omit=dev
 
 # Copy application source code
 COPY . .

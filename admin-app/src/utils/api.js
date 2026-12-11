@@ -1,4 +1,6 @@
-const API_BASE = 'http://localhost:5000/api';
+const rawApiHost = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).trim().replace(/\/$/, '');
+const API_HOST = rawApiHost && !rawApiHost.startsWith('http') ? `https://${rawApiHost}` : rawApiHost;
+const API_BASE = `${API_HOST}/api`;
 
 async function request(endpoint, options = {}) {
   let token = localStorage.getItem('adminToken');

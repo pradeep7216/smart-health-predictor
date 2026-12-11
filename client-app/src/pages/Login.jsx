@@ -90,7 +90,8 @@ export default function Login() {
 
         if (res.user.role === 'admin') {
           localStorage.setItem('adminToken', res.token);
-          window.location.href = 'http://localhost:5174';
+          const rawAdminUrl = (import.meta.env.VITE_ADMIN_URL || 'http://localhost:5174').trim();
+          window.location.href = rawAdminUrl.startsWith('http') ? rawAdminUrl : `https://${rawAdminUrl}`;
         } else {
           navigate('/');
         }

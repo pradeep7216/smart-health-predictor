@@ -1,0 +1,76 @@
+# Render Blueprint for $0 Free-Tier Cloud Deployment (+ Neon PostgreSQL)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # 1. FastAPI ML Microservice (Docker - Free Plan)
+  - type: web
+    name: shp-ml-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./ml_service/Dockerfile
+    dockerContext: ./ml_service
+    healthCheckPath: /health
+
+  # 2. Express Backend API (Docker - Free Plan)
+  - type: web
+    name: shp-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Paste your Neon PostgreSQL connection string in Render Dashboard
+      - key: ML_SERVICE_URL
+        fromService:
+          type: web
+          name: shp-ml-service
+          property: host
+
+  # 3. Admin Web Portal (Static Site - Free)
+  - type: web
+    name: shp-admin
+    runtime: static
+    rootDir: admin-app
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    publishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: shp-backend
+          property: host
+
+  # 4. Patient Web Portal (Static Site - Free)
+  - type: web
+    name: shp-client
+    runtime: static
+    rootDir: client-app
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    publishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: shp-backend
+          property: host
+      - key: VITE_ADMIN_URL
+        fromService:
+          type: web
+          name: shp-admin
+          property: host
