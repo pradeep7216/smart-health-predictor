@@ -42,7 +42,7 @@ services:
     name: shp-admin
     runtime: static
     rootDir: admin-app
-    buildCommand: npm install --legacy-peer-deps && npm run build
+    buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     routes:
       - type: rewrite
@@ -57,7 +57,7 @@ services:
     name: shp-client
     runtime: static
     rootDir: client-app
-    buildCommand: npm install --legacy-peer-deps && npm run build
+    buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     routes:
       - type: rewrite
