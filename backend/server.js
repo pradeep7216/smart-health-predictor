@@ -5,6 +5,11 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
+if (process.env.ML_SERVICE_HOSTPORT && !process.env.ML_SERVICE_URL) {
+  const hostPort = process.env.ML_SERVICE_HOSTPORT.trim().replace(/\/$/, '');
+  process.env.ML_SERVICE_URL = hostPort.startsWith('http') ? hostPort : `http://${hostPort}`;
+}
+
 const { router: authRouter } = require('./routes/auth');
 const predictRouter = require('./routes/predict');
 const advancePredictRouter = require('./routes/advancePredict');

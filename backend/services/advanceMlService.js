@@ -4,8 +4,15 @@ const { execFile } = require('child_process');
 
 const METADATA_PATH = path.join(__dirname, '../data/advance_metadata.json');
 const INFERENCE_SCRIPT = path.join(__dirname, '../scripts/predict_inference.py');
-const rawMlUrl = (process.env.ML_SERVICE_URL || 'http://localhost:8000').trim().replace(/\/$/, '');
-const ML_SERVICE_URL = rawMlUrl.startsWith('http') ? rawMlUrl : `https://${rawMlUrl}`;
+const resolveMlServiceUrl = () => {
+  if (process.env.ML_SERVICE_HOSTPORT) {
+    const hostPort = process.env.ML_SERVICE_HOSTPORT.trim().replace(/\/$/, '');
+    return hostPort.startsWith('http') ? hostPort : `http://${hostPort}`;
+  }
+  const rawMlUrl = (process.env.ML_SERVICE_URL || 'http://localhost:8000').trim().replace(/\/$/, '');
+  return rawMlUrl.startsWith('http') ? rawMlUrl : `https://${rawMlUrl}`;
+};
+const ML_SERVICE_URL = resolveMlServiceUrl();
 
 let cachedMetadata = null;
 

@@ -1,4 +1,4 @@
-# Render Blueprint for $0 Free-Tier Cloud Deployment (+ Neon PostgreSQL)
+# Render Blueprint for Smart Health Predictor (Free Tier)
 # Docs: https://render.com/docs/blueprint-spec
 
 services:
@@ -29,17 +29,15 @@ services:
         value: 5000
       - key: JWT_SECRET
         generateValue: true
-      - key: DATABASE_URL
-        sync: false # Paste your Neon PostgreSQL connection string in Render Dashboard
-      - key: ML_SERVICE_URL
+      - key: ML_SERVICE_HOSTPORT
         fromService:
           type: web
           name: shp-ml-service
-          property: url
+          property: hostport
+      - key: CORS_ORIGIN
+        value: https://shp-client.onrender.com,https://shp-admin.onrender.com
 
   # 3. Admin Web Portal (Static Site - Free)
-  # Note: If VITE_API_URL is empty on initial Blueprint deploy, set it to
-  # https://<your-shp-backend>.onrender.com in Render Dashboard and trigger a Manual Deploy.
   - type: web
     name: shp-admin
     runtime: static
@@ -52,10 +50,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: shp-backend
-          property: url
+        value: https://shp-backend.onrender.com
 
   # 4. Patient Web Portal (Static Site - Free)
   - type: web
@@ -70,12 +65,6 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: shp-backend
-          property: url
+        value: https://shp-backend.onrender.com
       - key: VITE_ADMIN_URL
-        fromService:
-          type: web
-          name: shp-admin
-          property: url
+        value: https://shp-admin.onrender.com
