@@ -1,6 +1,7 @@
 // Smart Health Predictor Backend Server
 const express = require('express');
 const cors = require('cors');
+const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
@@ -22,9 +23,12 @@ const PORT = process.env.PORT || 5000;
 // Setup Swagger API Documentation
 setupSwagger(app);
 
-// Enable CORS
+// Enable CORS (set CORS_ORIGIN comma-separated in production to restrict origins)
+const corsOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+  : '*';
 app.use(cors({
-  origin: '*', // For local development simplicity; can restrict to frontend dev URL in prod
+  origin: corsOrigins,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -56,11 +60,12 @@ app.get('/api/health', (req, res) => {
   res.json({ status: "OK", service: "Smart Health Predictor API", time: new Date() });
 });
 
-// Serve frontend in production (optional helper)
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../frontend/dist')));
+// Serve frontend in production only if legacy frontend/dist bundle exists
+const legacyFrontendDist = path.join(__dirname, '../frontend/dist');
+if (process.env.NODE_ENV === 'production' && fs.existsSync(legacyFrontendDist)) {
+  app.use(express.static(legacyFrontendDist));
   app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+    res.sendFile(path.join(legacyFrontendDist, 'index.html'));
   });
 }
 
@@ -70,7 +75,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: 'Something went wrong inside the server!' });
 });
 
-// Start Server
-app.listen(PORT, () => {
+// Start Server (bind 0.0.0.0 for Docker/Render)
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Smart Health Predictor API server running on port ${PORT}`);
 });

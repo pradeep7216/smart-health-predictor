@@ -10,6 +10,9 @@ services:
     dockerfilePath: ./ml_service/Dockerfile
     dockerContext: ./ml_service
     healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8000
 
   # 2. Express Backend API (Docker - Free Plan)
   - type: web
@@ -32,15 +35,17 @@ services:
         fromService:
           type: web
           name: shp-ml-service
-          property: host
+          property: url
 
   # 3. Admin Web Portal (Static Site - Free)
+  # Note: If VITE_API_URL is empty on initial Blueprint deploy, set it to
+  # https://<your-shp-backend>.onrender.com in Render Dashboard and trigger a Manual Deploy.
   - type: web
     name: shp-admin
     runtime: static
     rootDir: admin-app
     buildCommand: npm install --legacy-peer-deps && npm run build
-    publishPath: dist
+    staticPublishPath: ./dist
     routes:
       - type: rewrite
         source: /*
@@ -50,7 +55,7 @@ services:
         fromService:
           type: web
           name: shp-backend
-          property: host
+          property: url
 
   # 4. Patient Web Portal (Static Site - Free)
   - type: web
@@ -58,7 +63,7 @@ services:
     runtime: static
     rootDir: client-app
     buildCommand: npm install --legacy-peer-deps && npm run build
-    publishPath: dist
+    staticPublishPath: ./dist
     routes:
       - type: rewrite
         source: /*
@@ -68,9 +73,9 @@ services:
         fromService:
           type: web
           name: shp-backend
-          property: host
+          property: url
       - key: VITE_ADMIN_URL
         fromService:
           type: web
           name: shp-admin
-          property: host
+          property: url
